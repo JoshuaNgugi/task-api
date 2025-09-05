@@ -7,4 +7,8 @@ import (
 
 func RegisterTaskRoutes(r *gin.Engine) {
 	r.POST("/tasks", controllers.CreateTask)
+	r.GET("/tasks", controllers.GetAllTasks)
+	r.GET("/tasks/:id", controllers.GetTaskByID)
+	r.PUT("/tasks/:id", controllers.UpdateTask)
+	r.DELETE("/tasks/:id", controllers.DeleteTaskByID)
 }
