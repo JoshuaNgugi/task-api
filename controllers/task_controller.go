@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/JoshuaNgugi/task-api/config"
@@ -57,13 +58,32 @@ func GetAllTasks(c *gin.Context) {
 		query = query.Where("LOWER(title) LIKE ?", "%"+search+"%")
 	}
 
+	// Pagination
+	page := 1
+	limit := 10
+	if p := c.Query("page"); p != "" {
+		if parsed, err := strconv.Atoi(p); err == nil && parsed > 0 {
+			page = parsed
+		}
+	}
+	if l := c.Query("limit"); l != "" {
+		if parsed, err := strconv.Atoi(l); err == nil && parsed > 0 {
+			limit = parsed
+		}
+	}
+
+	offset := (page - 1) * limit
+	query = query.Offset(offset).Limit(limit)
+
 	if err := query.Find(&tasks).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch tasks"})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"data": tasks,
+		"page":  page,
+		"limit": limit,
+		"data":  tasks,
 	})
 }
 
