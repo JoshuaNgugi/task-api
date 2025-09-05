@@ -35,8 +35,30 @@ func CreateTask(c *gin.Context) {
 
 func GetAllTasks(c *gin.Context) {
 	var tasks []models.Task
-	config.DB.Find(&tasks)
-	c.JSON(http.StatusOK, tasks)
+	query := config.DB
+
+	// Filtering by status
+	if status := c.Query("status"); status != "" {
+		query = query.Where("status = ?", status)
+	}
+
+	// Filtering by due_date (YYYY-MM-DD)
+	if dueDate := c.Query("due_date"); dueDate != "" {
+		parsedDate, err := time.Parse("2006-01-02", dueDate)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid due_date format, use YYYY-MM-DD"})
+			return
+		}
+		query = query.Where("due_date::date = ?", parsedDate)
+	}
+	if err := query.Find(&tasks).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch tasks"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"data": tasks,
+	})
 }
 
 func GetTaskByID(c *gin.Context) {
