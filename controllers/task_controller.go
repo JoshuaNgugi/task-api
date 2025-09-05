@@ -51,6 +51,12 @@ func GetAllTasks(c *gin.Context) {
 		}
 		query = query.Where("due_date::date = ?", parsedDate)
 	}
+
+	// Searching by title (case-insensitive)
+	if search := c.Query("search"); search != "" {
+		query = query.Where("LOWER(title) LIKE ?", "%"+search+"%")
+	}
+
 	if err := query.Find(&tasks).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch tasks"})
 		return
