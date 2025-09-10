@@ -34,6 +34,7 @@ Everything runs in **Docker** using `docker-compose`.
 ---
 
 ## Setup Instructions
+The proceeding instructions assume you have Docker installed on your local computer.
 
 ### 1. Clone the repository
 ```bash
